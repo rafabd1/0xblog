@@ -1,0 +1,13 @@
+{
+  "name": "0xblog",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs"
+  },
+  "dependencies": {
+    "marked": "^16.3.0"
+  }
+}
