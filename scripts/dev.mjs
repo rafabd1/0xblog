@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process'
 import { watch } from 'node:fs'
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)))
-const dist = join(root, 'dist')
+const dist = join(root, '.preview')
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.xml': 'application/rss+xml; charset=utf-8', '.woff2': 'font/woff2' }
 let building = Promise.resolve()
 function rebuild() {

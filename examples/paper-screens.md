@@ -1,16 +1,35 @@
 ---
-title: Paper screens and small pixels
-date: 2026-12-15
-summary: A sample note for the local preview. Replace it with your own writing when the blog is ready.
+title: Drawing a waveform in 128 pixels
+date: 2026-12-13
+summary: A second of audio at 44.1 kHz gives you 44,100 samples. Pick one per column and a whole drum hit can disappear between two pixels.
 ---
 
-This is a sample note for the local preview. It does not appear in the production build.
+A second of audio at 44.1 kHz gives you 44,100 samples. Pick one per column and a whole drum hit can disappear between two pixels.
 
-I like how a small display makes every pixel count. A waveform, a few labels and enough contrast to read them. There is no need to fill the rest of the page.
-
-The same idea works for a blog. Give the text room, keep the navigation short and let a sketch show up only when it has something to say.
+Try it with a single click. These eight samples all land in the same column.
 
 ```
-0x00  ────╮
-0x01      ╰───
+sample   0   1   2   3   4   5   6   7
+value    0   0   0  96 -64   0   0   0
 ```
+
+The first sample is zero. The average is 4. Neither tells you much about the click.
+
+## Keep both ends
+
+Take the lowest and highest samples in each column and draw a line between them. For the click above that line runs from -64 to 96.
+
+```js
+for (let x = 0; x < width; x++) {
+  const start = Math.floor(x * samples.length / width)
+  const end = Math.floor((x + 1) * samples.length / width)
+  let low = samples[start], high = low
+  for (let i = start + 1; i < end; i++) {
+    low = Math.min(low, samples[i])
+    high = Math.max(high, samples[i])
+  }
+  drawColumn(x, low, high)
+}
+```
+
+Taking the floor of each boundary lets the columns alternate between 344 and 345 samples. The last one ends exactly where the audio does.

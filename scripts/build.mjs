@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url'
 import { marked } from 'marked'
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)))
-const output = join(root, 'dist')
 const preview = process.argv.includes('--preview')
-const siteUrl = (process.env.SITE_URL || 'https://example.invalid').replace(/\/$/, '')
+const output = join(root, preview ? '.preview' : 'dist')
+const siteUrl = (preview ? `http://127.0.0.1:${process.env.PORT || 4335}` : process.env.SITE_URL || 'https://example.invalid').replace(/\/$/, '')
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char])
 
 function readPost(source, filename) {
@@ -24,9 +24,13 @@ function readPost(source, filename) {
 }
 
 async function loadPosts() {
-  const directory = join(root, 'posts')
-  const files = (await readdir(directory)).filter(name => name.endsWith('.md'))
-  if (preview) files.push('../examples/paper-screens.md')
+  let directory = join(root, 'posts')
+  const list = async dir => (await readdir(dir)).filter(name => name.endsWith('.md'))
+  let files = await list(directory)
+  if (preview && !files.length) {
+    directory = join(root, 'examples')
+    files = await list(directory)
+  }
   const posts = await Promise.all(files.map(async filename => readPost(await readFile(join(directory, filename), 'utf8'), filename)))
   return posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug))
 }
@@ -46,27 +50,36 @@ function shell(title, description, content, current) {
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch{}</script>
 </head>
 <body>
-  <header class="masthead wrap">
-    <div class="masthead-inner">
-      <a class="brand" href="/" aria-label="0xblog home"><img class="brand-mark" src="/icon.svg" width="32" height="32" alt="">0xblog</a>
-      <nav class="top-nav" aria-label="Main navigation">
-        <a href="/"${current === 'index' ? ' aria-current="page"' : ''}>index</a>
-        <a href="/rss.xml">rss</a>
-        <button class="theme-button" type="button" aria-label="Switch to dark theme" title="Switch theme" data-theme-toggle>◐</button>
-      </nav>
-    </div>
-    <hr class="rule">
+  <header>
+    <img src="/moth.svg" alt="" width="100" height="52">
+    <nav aria-label="Main">
+      <a href="/"${current === 'index' ? ' aria-current="page"' : ''}>0xblog/</a>
+      <a href="https://sybr1d.xyz/">sy.br1d</a>
+      <a href="/rss.xml">rss.xml</a>
+      <button type="button" data-theme-toggle hidden></button>
+    </nav>
   </header>
-  <main class="wrap">${content}</main>
-  <footer class="footer wrap"><span>0xblog</span><div class="footer-links"><a href="/rss.xml">rss</a><a href="https://sybr1d.xyz/">sy.br1d ↗</a></div></footer>
+  <main>${content}</main>
   <script src="/site.js" defer></script>
 </body>
 </html>`
 }
 
+function dateLine(date) {
+  const label = new Date(date).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })
+  return `<time datetime="${date}">${label}</time>`
+}
+
 function indexPage(posts) {
-  const items = posts.map(post => `<li class="entry"><time datetime="${post.date}">${post.date}</time><div><h2><a href="/posts/${post.slug}/">${escape(post.title)}</a></h2><p>${escape(post.summary)}</p></div></li>`).join('\n')
-  return shell('0xblog', 'Notes by sy.br1d.', `<section class="intro"><p class="eyebrow">sy.br1d / notes</p><h1>Things worth writing down.</h1><p>Research, experiments and whatever else I want to keep here.</p></section><section aria-labelledby="notes-heading"><div class="section-label"><span id="notes-heading">notes</span><span>${String(posts.length).padStart(2, '0')}</span></div>${posts.length ? `<ul class="entries">${items}</ul>` : '<div class="empty">Nothing here yet.</div>'}</section>`, 'index')
+  const items = posts.map(post => {
+    const url = `/posts/${post.slug}/`
+    return `<article>
+      <h2><a href="${url}">${escape(post.title)}</a></h2>
+      ${dateLine(post.date)}
+      <p>${escape(post.summary)} <a class="more" href="${url}" aria-label="Read more about ${escape(post.title)}">read more →</a></p>
+    </article>`
+  })
+  return shell('0xblog', 'Notes by sy.br1d.', items.join('\n') || '<p>No posts yet.</p>', 'index')
 }
 
 function postPage(post) {
@@ -78,7 +91,12 @@ function postPage(post) {
     return `<a href="${escape(safeHref)}"${title ? ` title="${escape(title)}"` : ''}${external ? ' rel="noopener noreferrer"' : ''}>${renderer.parser.parseInline(tokens)}</a>`
   }
   const body = marked.parse(post.body, { renderer, gfm: true })
-  return shell(`${post.title} — 0xblog`, post.summary, `<article class="post"><a class="back" href="/">← index</a><header class="post-header"><time datetime="${post.date}">${post.date}</time><h1>${escape(post.title)}</h1><p class="post-summary">${escape(post.summary)}</p></header><div class="prose">${body}</div></article>`, 'post')
+  return shell(`${post.title} — 0xblog`, post.summary, `<article>
+    <h1>${escape(post.title)}</h1>
+    ${dateLine(post.date)}
+    <div class="prose">${body}</div>
+    <a href="/">← index</a>
+  </article>`, 'post')
 }
 
 async function writePage(file, html) {
@@ -95,7 +113,7 @@ async function build() {
   for (const post of posts) await writePage(join('posts', post.slug), postPage(post))
   const rssItems = posts.map(post => `<item><title>${escape(post.title)}</title><link>${escape(siteUrl)}/posts/${post.slug}/</link><guid>${escape(siteUrl)}/posts/${post.slug}/</guid><description>${escape(post.summary)}</description><pubDate>${new Date(`${post.date}T12:00:00Z`).toUTCString()}</pubDate></item>`).join('')
   await writeFile(join(output, 'rss.xml'), `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>0xblog</title><link>${escape(siteUrl)}/</link><description>Notes by sy.br1d.</description>${rssItems}</channel></rss>`)
-  console.log(`Built ${posts.length} post${posts.length === 1 ? '' : 's'}${preview ? ' with local sample' : ''}.`)
+  console.log(`Built ${posts.length} post${posts.length === 1 ? '' : 's'} in ${basename(output)}.`)
 }
 
 await build()

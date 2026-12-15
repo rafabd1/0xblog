@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-The local preview includes one sample note. It is never included in `npm run build`.
+The preview at http://127.0.0.1:4335/ uses `examples/` until you add your first post. The build only reads `posts/`.
 
 ## Write a post
 
