@@ -51,7 +51,6 @@ function shell(title, description, content, current) {
 </head>
 <body>
   <header>
-    <img src="/moth.svg" alt="" width="100" height="52">
     <nav aria-label="Main">
       <a href="/"${current === 'index' ? ' aria-current="page"' : ''}>0xblog/</a>
       <a href="https://sybr1d.xyz/">sy.br1d</a>
