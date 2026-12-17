@@ -44,15 +44,16 @@ function shell(title, description, content, current) {
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="${escape(description)}">
   <title>${escape(title)}</title>
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css">
   <link rel="alternate" type="application/rss+xml" title="0xblog RSS" href="/rss.xml">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch{}</script>
 </head>
 <body>
-  <header>
+  <header class="masthead">
+    ${current === 'index'
+      ? '<h1 class="site-name"><a href="/" aria-current="page">0xblog/</a></h1>'
+      : '<p class="site-name"><a href="/">0xblog/</a></p>'}
     <nav aria-label="Main">
-      <a href="/"${current === 'index' ? ' aria-current="page"' : ''}>0xblog/</a>
       <a href="https://sybr1d.xyz/">sy.br1d</a>
       <a href="/rss.xml">rss.xml</a>
       <button type="button" data-theme-toggle hidden></button>
@@ -75,10 +76,10 @@ function indexPage(posts) {
     return `<article>
       <h2><a href="${url}">${escape(post.title)}</a></h2>
       ${dateLine(post.date)}
-      <p>${escape(post.summary)} <a class="more" href="${url}" aria-label="Read more about ${escape(post.title)}">read more →</a></p>
+      <p>${escape(post.summary)}</p>
     </article>`
   })
-  return shell('0xblog', 'Notes by sy.br1d.', items.join('\n') || '<p>No posts yet.</p>', 'index')
+  return shell('0xblog', 'Notes by sy.br1d.', items.join('\n') || '<p class="empty">No posts yet.</p>', 'index')
 }
 
 function postPage(post) {
@@ -94,7 +95,7 @@ function postPage(post) {
     <h1>${escape(post.title)}</h1>
     ${dateLine(post.date)}
     <div class="prose">${body}</div>
-    <a href="/">← index</a>
+    <a class="index-link" href="/">back to index</a>
   </article>`, 'post')
 }
 
