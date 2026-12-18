@@ -51,7 +51,7 @@ function shell(title, description, content, current) {
 <body>
   <header>
     <nav aria-label="Main">
-      <a href="/"${current === 'index' ? ' aria-current="page"' : ''}>0xblog/</a>
+      <a href="/"${current === 'index' ? ' aria-current="page"' : ''}>blog/</a>
       <a href="https://sybr1d.xyz/">sy.br1d</a>
       <a href="/rss.xml">rss.xml</a>
       <button type="button" data-theme-toggle hidden></button>
