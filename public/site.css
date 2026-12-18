@@ -8,11 +8,11 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #121418;
-  --ink: #e9eaed;
-  --muted: #b6b8bf;
-  --wash: #1d2025;
-  --accent: #ce766d;
+  --paper: #171717;
+  --ink: #e2e2e2;
+  --muted: #adadad;
+  --wash: #272727;
+  --accent: #bdbdbd;
 }
 html { background: var(--paper); }
 body {
@@ -58,8 +58,6 @@ h1, h2 { font: inherit; font-size: 16px; font-weight: 700; margin: 0; }
 article + article { margin-top: 40px; }
 time { display: block; margin: 6px 0 16px; color: var(--muted); }
 p { margin: 0; }
-/* Give the reading text a little more ink without changing its metrics. */
-main article > p, .prose p { -webkit-text-stroke: .15px currentColor; }
 .more { white-space: nowrap; }
 .prose { line-height: 1.6; margin: 24px 0 36px; }
 .prose p, pre, blockquote, table { margin: 1em 0; }
