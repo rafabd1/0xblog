@@ -1,18 +1,18 @@
 :root {
   color-scheme: light;
-  --paper: #efeee8;
-  --ink: #282a25;
-  --muted: #575b52;
-  --wash: #e2e1d8;
-  --accent: #4e5940;
+  --paper: #fafafa;
+  --ink: #141414;
+  --muted: #565656;
+  --wash: #ededed;
+  --accent: #515151;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #222321;
-  --ink: #d9d8d0;
-  --muted: #aaa9a0;
-  --wash: #30312e;
-  --accent: #b9bda0;
+  --paper: #1b1b1b;
+  --ink: #d7d7d7;
+  --muted: #a9a9a9;
+  --wash: #272727;
+  --accent: #ce766d;
 }
 html { background: var(--paper); }
 body {
@@ -41,7 +41,7 @@ button {
 button::before { content: "[" / ""; }
 button::after { content: "]" / ""; }
 a { color: var(--accent); text-decoration: none; }
-nav a:where([aria-current="page"]) { color: var(--ink); }
+nav a:where([aria-current="page"]), :is(h1, h2, h3) a { color: var(--ink); }
 .prose a { font-weight: bold; }
 :is(a, button):hover { color: var(--ink); background: var(--wash); }
 :is(a, button):focus-visible {
