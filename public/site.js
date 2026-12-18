@@ -1,8 +1,9 @@
 const button = document.querySelector('[data-theme-toggle]')
 function updateLabel() {
   const dark = document.documentElement.dataset.theme === 'dark'
-  button.textContent = dark ? 'theme: dark' : 'theme: light'
-  button.setAttribute('aria-label', dark ? 'Theme: dark. Switch to light.' : 'Theme: light. Switch to dark.')
+  button.textContent = dark ? 'paper' : 'ink'
+  button.title = dark ? 'Switch to light theme' : 'Switch to dark theme'
+  button.setAttribute('aria-label', `${button.textContent} — ${button.title}`)
   button.hidden = false
 }
 button.addEventListener('click', () => {
