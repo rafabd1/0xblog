@@ -41,7 +41,7 @@ button {
 button::before { content: "[" / ""; }
 button::after { content: "]" / ""; }
 a { color: var(--accent); text-decoration: none; }
-nav a[aria-current="page"] { color: var(--ink); }
+nav a:where([aria-current="page"]) { color: var(--ink); }
 .prose a { font-weight: bold; }
 :is(a, button):hover { color: var(--ink); background: var(--wash); }
 :is(a, button):focus-visible {
